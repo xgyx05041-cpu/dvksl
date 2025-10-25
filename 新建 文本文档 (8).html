@@ -1,0 +1,642 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<base href="https://dbgjjcfjmuf42.ok.kimi.link">
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>网络聊天 - 登录注册</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;family=Noto+Sans+SC:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+    <style>
+        * {
+            font-family: 'Inter', 'Noto Sans SC', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            overflow: hidden;
+        }
+        
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+        
+        .floating-animation {
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .pulse-glow {
+            animation: pulse-glow 2s ease-in-out infinite alternate;
+        }
+        
+        @keyframes pulse-glow {
+            from { box-shadow: 0 0 20px rgba(255, 255, 255, 0.3); }
+            to { box-shadow: 0 0 40px rgba(255, 255, 255, 0.6); }
+        }
+        
+        .shake {
+            animation: shake 0.5s ease-in-out;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        
+        .success-checkmark {
+            animation: checkmark 0.6s ease-in-out;
+        }
+        
+        @keyframes checkmark {
+            0% { transform: scale(0); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+        
+        .password-input {
+            font-family: 'Courier New', monospace;
+            letter-spacing: 2px;
+        }
+        
+        .tab-button {
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .tab-button.active {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+        
+        .tab-button::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: #667eea;
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+        
+        .tab-button.active::after {
+            transform: scaleX(1);
+        }
+        
+        .form-container {
+            transition: all 0.5s ease;
+        }
+        
+        .slide-in {
+            transform: translateX(0);
+            opacity: 1;
+        }
+        
+        .slide-out {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+        
+        .slide-in-left {
+            transform: translateX(0);
+            opacity: 1;
+        }
+        
+        .slide-out-left {
+            transform: translateX(-100%);
+            opacity: 0;
+        }
+        
+        .avatar-selector {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin: 12px 0;
+        }
+        
+        .avatar-option {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+        
+        .avatar-option:hover {
+            transform: scale(1.1);
+        }
+        
+        .avatar-option.selected {
+            border-color: #667eea;
+            box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.3);
+        }
+        
+        .role-indicator {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+            margin-left: 8px;
+        }
+        
+        .role-admin {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .role-user {
+            background: #28a745;
+            color: white;
+        }
+    </style>
+<script src="https://statics.moonshot.cn/sdk/preview-widgets.min.js" defer=""></script></head>
+<body>
+    <!-- 主要内容 -->
+    <div class="min-h-screen flex items-center justify-center p-6">
+        <div class="w-full max-w-md">
+            <!-- 欢迎标题 -->
+            <div class="text-center mb-8">
+                <div class="w-20 h-20 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-4 floating-animation">
+                    <span class="text-3xl text-white">💬</span>
+                </div>
+                <h1 class="text-4xl font-bold text-white mb-2">网络聊天</h1>
+                <p class="text-white/80 text-lg">纯真人交流 · 云存储账户</p>
+            </div>
+
+            <!-- 登录/注册卡片 -->
+            <div class="glass-effect rounded-2xl p-6 pulse-glow">
+                <!-- 标签页 -->
+                <div class="flex mb-6 bg-white/10 rounded-lg p-1">
+                    <button id="login-tab" class="tab-button flex-1 py-2 px-4 rounded-md text-center text-white/80 font-medium active">
+                        登录
+                    </button>
+                    <button id="register-tab" class="tab-button flex-1 py-2 px-4 rounded-md text-center text-white/80 font-medium">
+                        注册
+                    </button>
+                </div>
+
+                <!-- 登录表单 -->
+                <div id="login-form" class="form-container slide-in">
+                    <div class="space-y-5">
+                        <div>
+                            <label class="block text-white/90 text-sm font-medium mb-2">用户名</label>
+                            <input type="text" id="login-username" placeholder="请输入用户名" class="w-full px-4 py-3 bg-white/20 border border-white/30 rounded-xl text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-white/50 focus:border-transparent transition-all duration-300"/>
+                        </div>
+
+                        <div>
+                            <label class="block text-white/90 text-sm font-medium mb-2">密码</label>
+                            <div class="relative">
+                                <input type="password" id="login-password" placeholder="请输入密码" class="password-input w-full px-4 py-3 bg-white/20 border border-white/30 rounded-xl text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-white/50 focus:border-transparent transition-all duration-300"/>
+                                <button id="toggle-login-password" class="absolute right-3 top-3 text-white/60 hover:text-white">
+                                    👁️
+                                </button>
+                            </div>
+                        </div>
+
+                        <button id="login-btn" class="w-full py-3 bg-white/20 hover:bg-white/30 text-white font-semibold rounded-xl transition-all duration-300 transform hover:scale-105 active:scale-95">
+                            登录
+                        </button>
+                    </div>
+
+                    <div class="mt-4 text-center">
+                        <p class="text-white/60 text-sm">
+                            管理员密码：<span class="font-mono bg-white/20 px-2 py-1 rounded">130808</span>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 注册表单 -->
+                <div id="register-form" class="form-container slide-out">
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-white/90 text-sm font-medium mb-2">用户名</label>
+                            <input type="text" id="register-username" placeholder="请输入用户名" class="w-full px-4 py-3 bg-white/20 border border-white/30 rounded-xl text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-white/50 focus:border-transparent transition-all duration-300" maxlength="20"/>
+                        </div>
+
+                        <div>
+                            <label class="block text-white/90 text-sm font-medium mb-2">邀请码</label>
+                            <input type="text" id="invite-code" placeholder="请输入邀请码" class="w-full px-4 py-3 bg-white/20 border border-white/30 rounded-xl text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-white/50 focus:border-transparent transition-all duration-300" maxlength="6"/>
+                            <div class="mt-1 text-sm text-white/60">
+                                普通用户邀请码：<span class="font-mono bg-white/20 px-2 py-1 rounded">123456</span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-white/90 text-sm font-medium mb-2">选择头像</label>
+                            <div class="avatar-selector">
+                                <div class="avatar-option bg-gradient-to-r from-red-400 to-pink-500" data-avatar="gradient-to-r from-red-400 to-pink-500"></div>
+                                <div class="avatar-option bg-gradient-to-r from-blue-400 to-cyan-500" data-avatar="gradient-to-r from-blue-400 to-cyan-500"></div>
+                                <div class="avatar-option bg-gradient-to-r from-green-400 to-emerald-500" data-avatar="gradient-to-r from-green-400 to-emerald-500"></div>
+                                <div class="avatar-option bg-gradient-to-r from-purple-400 to-indigo-500" data-avatar="gradient-to-r from-purple-400 to-indigo-500"></div>
+                                <div class="avatar-option bg-gradient-to-r from-yellow-400 to-orange-500" data-avatar="gradient-to-r from-yellow-400 to-orange-500"></div>
+                                <div class="avatar-option bg-gradient-to-r from-pink-400 to-rose-500" data-avatar="gradient-to-r from-pink-400 to-rose-500"></div>
+                                <div class="avatar-option bg-gradient-to-r from-indigo-400 to-blue-500" data-avatar="gradient-to-r from-indigo-400 to-blue-500"></div>
+                                <div class="avatar-option bg-gradient-to-r from-teal-400 to-green-500" data-avatar="gradient-to-r from-teal-400 to-green-500"></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-white/90 text-sm font-medium mb-2">密码</label>
+                            <div class="relative">
+                                <input type="password" id="register-password" placeholder="请设置密码" class="password-input w-full px-4 py-3 bg-white/20 border border-white/30 rounded-xl text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-white/50 focus:border-transparent transition-all duration-300"/>
+                                <button id="toggle-register-password" class="absolute right-3 top-3 text-white/60 hover:text-white">
+                                    👁️
+                                </button>
+                            </div>
+                        </div>
+
+                        <button id="register-btn" class="w-full py-3 bg-white/20 hover:bg-white/30 text-white font-semibold rounded-xl transition-all duration-300 transform hover:scale-105 active:scale-95">
+                            注册
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 功能介绍 -->
+            <div class="mt-6 text-center">
+                <div class="glass-effect rounded-xl p-4">
+                    <h3 class="text-white font-semibold mb-2">功能特色</h3>
+                    <div class="grid grid-cols-2 gap-4 text-sm text-white/80">
+                        <div>🎯 纯真人交流</div>
+                        <div>☁️ 云存储账户</div>
+                        <div>🔐 邀请码验证</div>
+                        <div>👑 管理员权限</div>
+                        <div>✨ 丝滑动画</div>
+                        <div>📱 响应式设计</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 全局变量
+        let selectedAvatar = 'gradient-to-r from-blue-400 to-cyan-500';
+        let isLoginForm = true;
+
+        // 密码常量
+        const ADMIN_PASSWORD = '130808';
+        const USER_INVITE_CODE = '123456';
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            setupEventListeners();
+            startAnimations();
+            checkExistingUser();
+        });
+
+        // 设置事件监听器
+        function setupEventListeners() {
+            // 标签页切换
+            document.getElementById('login-tab').addEventListener('click', () => switchForm(true));
+            document.getElementById('register-tab').addEventListener('click', () => switchForm(false));
+
+            // 登录功能
+            document.getElementById('login-btn').addEventListener('click', login);
+            document.getElementById('login-password').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') login();
+            });
+
+            // 注册功能
+            document.getElementById('register-btn').addEventListener('click', register);
+            document.getElementById('invite-code').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') register();
+            });
+
+            // 密码可见性切换
+            document.getElementById('toggle-login-password').addEventListener('click', () => togglePassword('login-password', 'toggle-login-password'));
+            document.getElementById('toggle-register-password').addEventListener('click', () => togglePassword('register-password', 'toggle-register-password'));
+
+            // 头像选择
+            document.querySelectorAll('.avatar-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    document.querySelectorAll('.avatar-option').forEach(opt => opt.classList.remove('selected'));
+                    this.classList.add('selected');
+                    selectedAvatar = this.dataset.avatar;
+                });
+            });
+
+            // 默认选择第一个头像
+            document.querySelector('.avatar-option').classList.add('selected');
+        }
+
+        // 切换表单
+        function switchForm(isLogin) {
+            isLoginForm = isLogin;
+            const loginTab = document.getElementById('login-tab');
+            const registerTab = document.getElementById('register-tab');
+            const loginForm = document.getElementById('login-form');
+            const registerForm = document.getElementById('register-form');
+
+            if (isLogin) {
+                loginTab.classList.add('active');
+                registerTab.classList.remove('active');
+                loginForm.classList.remove('slide-out');
+                loginForm.classList.add('slide-in');
+                registerForm.classList.remove('slide-in-left');
+                registerForm.classList.add('slide-out-left');
+            } else {
+                loginTab.classList.remove('active');
+                registerTab.classList.add('active');
+                loginForm.classList.remove('slide-in');
+                loginForm.classList.add('slide-out');
+                registerForm.classList.remove('slide-out-left');
+                registerForm.classList.add('slide-in-left');
+            }
+        }
+
+        // 切换密码可见性
+        function togglePassword(inputId, buttonId) {
+            const input = document.getElementById(inputId);
+            const button = document.getElementById(buttonId);
+            
+            if (input.type === 'password') {
+                input.type = 'text';
+                button.textContent = '🙈';
+            } else {
+                input.type = 'password';
+                button.textContent = '👁️';
+            }
+        }
+
+        // 登录
+        function login() {
+            const username = document.getElementById('login-username').value.trim();
+            const password = document.getElementById('login-password').value.trim();
+
+            if (!username || !password) {
+                showError('请填写所有必填字段');
+                return;
+            }
+
+            // 管理员登录
+            if (password === ADMIN_PASSWORD) {
+                const adminUser = {
+                    id: 'admin_' + Date.now(),
+                    username: username,
+                    role: 'admin',
+                    avatar: 'gradient-to-r from-red-400 to-pink-500',
+                    loginTime: new Date().toISOString(),
+                    isAuthenticated: true
+                };
+                
+                localStorage.setItem('currentUser', JSON.stringify(adminUser));
+                localStorage.setItem('isAuthenticated', 'true');
+                localStorage.setItem('userRole', 'admin');
+                
+                showSuccess('管理员登录成功！');
+                setTimeout(() => {
+                    window.location.href = 'chat.html';
+                }, 1500);
+                return;
+            }
+
+            // 普通用户登录验证
+            const users = JSON.parse(localStorage.getItem('forumUsers') || '[]');
+            const user = users.find(u => u.username === username);
+            
+            if (!user) {
+                showError('用户不存在');
+                return;
+            }
+
+            // 登录成功
+            const loginUser = {
+                ...user,
+                loginTime: new Date().toISOString(),
+                isAuthenticated: true
+            };
+            
+            localStorage.setItem('currentUser', JSON.stringify(loginUser));
+            localStorage.setItem('isAuthenticated', 'true');
+            localStorage.setItem('userRole', user.role || 'user');
+            
+            showSuccess('登录成功！');
+            setTimeout(() => {
+                window.location.href = 'chat.html';
+            }, 1500);
+        }
+
+        // 注册
+        function register() {
+            const username = document.getElementById('register-username').value.trim();
+            const inviteCode = document.getElementById('invite-code').value.trim();
+            const password = document.getElementById('register-password').value.trim();
+
+            if (!username || !inviteCode || !password) {
+                showError('请填写所有必填字段');
+                return;
+            }
+
+            if (username.length < 2 || username.length > 20) {
+                showError('用户名长度应在2-20个字符之间');
+                return;
+            }
+
+            if (inviteCode !== USER_INVITE_CODE) {
+                showError('邀请码错误');
+                return;
+            }
+
+            if (password.length < 6) {
+                showError('密码长度至少6位');
+                return;
+            }
+
+            // 检查用户名是否已存在
+            const users = JSON.parse(localStorage.getItem('forumUsers') || '[]');
+            if (users.find(u => u.username === username)) {
+                showError('用户名已存在');
+                return;
+            }
+
+            // 创建新用户
+            const newUser = {
+                id: 'user_' + Date.now(),
+                username: username,
+                password: password, // 实际项目中应该加密
+                avatar: selectedAvatar,
+                role: 'user',
+                registerTime: new Date().toISOString(),
+                lastLoginTime: new Date().toISOString(),
+                messageCount: 0,
+                isActive: true
+            };
+
+            users.push(newUser);
+            localStorage.setItem('forumUsers', JSON.stringify(users));
+
+            // 自动登录
+            const loginUser = {
+                ...newUser,
+                loginTime: new Date().toISOString(),
+                isAuthenticated: true
+            };
+            
+            localStorage.setItem('currentUser', JSON.stringify(loginUser));
+            localStorage.setItem('isAuthenticated', 'true');
+            localStorage.setItem('userRole', 'user');
+
+            showSuccess('注册成功！正在登录...');
+            setTimeout(() => {
+                window.location.href = 'chat.html';
+            }, 1500);
+        }
+
+        // 显示成功消息
+        function showSuccess(message) {
+            const successDiv = document.createElement('div');
+            successDiv.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg z-50';
+            successDiv.textContent = message;
+            document.body.appendChild(successDiv);
+
+            anime({
+                targets: successDiv,
+                translateY: [-50, 0],
+                opacity: [0, 1],
+                duration: 300,
+                easing: 'easeOutQuart'
+            });
+
+            setTimeout(() => {
+                anime({
+                    targets: successDiv,
+                    translateY: [0, -50],
+                    opacity: [1, 0],
+                    duration: 300,
+                    easing: 'easeInQuart',
+                    complete: () => successDiv.remove()
+                });
+            }, 2000);
+        }
+
+        // 显示错误信息
+        function showError(message) {
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 bg-red-500 text-white px-6 py-3 rounded-lg shadow-lg z-50';
+            errorDiv.textContent = message;
+            document.body.appendChild(errorDiv);
+
+            anime({
+                targets: errorDiv,
+                translateY: [-50, 0],
+                opacity: [0, 1],
+                duration: 300,
+                easing: 'easeOutQuart'
+            });
+
+            setTimeout(() => {
+                anime({
+                    targets: errorDiv,
+                    translateY: [0, -50],
+                    opacity: [1, 0],
+                    duration: 300,
+                    easing: 'easeInQuart',
+                    complete: () => errorDiv.remove()
+                });
+            }, 3000);
+        }
+
+        // 震动元素效果
+        function shakeElement(element) {
+            element.classList.add('shake');
+            setTimeout(() => {
+                element.classList.remove('shake');
+            }, 500);
+        }
+
+        // 检查已登录用户
+        function checkExistingUser() {
+            const currentUser = localStorage.getItem('currentUser');
+            const isAuthenticated = localStorage.getItem('isAuthenticated');
+            
+            if (currentUser && isAuthenticated) {
+                const user = JSON.parse(currentUser);
+                
+                // 显示快速登录选项
+                const quickLoginDiv = document.createElement('div');
+                quickLoginDiv.className = 'glass-effect rounded-xl p-4 mb-6 text-center';
+                quickLoginDiv.innerHTML = `
+                    <p class="text-white/80 mb-3">检测到已登录账户</p>
+                    <div class="flex items-center justify-center space-x-3 mb-3">
+                        <div class="w-10 h-10 ${user.avatar || 'bg-gradient-to-r from-green-400 to-blue-500'} rounded-full"></div>
+                        <span class="text-white font-medium">${user.username}</span>
+                        <span class="role-indicator ${user.role === 'admin' ? 'role-admin' : 'role-user'}">${user.role === 'admin' ? '管理员' : '用户'}</span>
+                    </div>
+                    <button id="quick-login-btn" class="px-6 py-2 bg-white/20 hover:bg-white/30 text-white rounded-lg transition-all duration-300">
+                        快速进入聊天室
+                    </button>
+                    <div class="mt-2">
+                        <button id="switch-account-btn" class="text-white/60 hover:text-white text-sm transition-colors">
+                            切换账户
+                        </button>
+                    </div>
+                `;
+                
+                document.querySelector('.w-full.max-w-md').insertBefore(quickLoginDiv, document.querySelector('.glass-effect'));
+                
+                document.getElementById('quick-login-btn').addEventListener('click', () => {
+                    window.location.href = 'chat.html';
+                });
+                
+                document.getElementById('switch-account-btn').addEventListener('click', () => {
+                    localStorage.removeItem('currentUser');
+                    localStorage.removeItem('isAuthenticated');
+                    localStorage.removeItem('userRole');
+                    quickLoginDiv.remove();
+                });
+            }
+        }
+
+        // 启动动画
+        function startAnimations() {
+            // 页面加载动画
+            anime({
+                targets: '.w-full.max-w-md > *',
+                opacity: [0, 1],
+                translateY: [30, 0],
+                duration: 800,
+                delay: anime.stagger(200),
+                easing: 'easeOutQuart'
+            });
+
+            // 标题动画
+            anime({
+                targets: 'h1',
+                scale: [0.8, 1],
+                duration: 1000,
+                delay: 400,
+                easing: 'easeOutElastic(1, .8)'
+            });
+
+            // 卡片动画
+            anime({
+                targets: '.glass-effect',
+                scale: [0.9, 1],
+                opacity: [0, 1],
+                duration: 600,
+                delay: 600,
+                easing: 'easeOutQuart'
+            });
+        }
+    </script>
+
+</body></html>
